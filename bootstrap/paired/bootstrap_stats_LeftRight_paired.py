@@ -3,8 +3,8 @@ from scipy.interpolate import interp1d
 import matplotlib.pyplot as plt
 import scipy.stats as stat
 import matplotlib.animation as anim
-
-def read_csv(file,corr = False):
+################################################################
+def read_csv(file,corr = False):# Read a CSV file and convert it into a list of 3D coordinates
     liste = []
     sublist = []
     with open(file,"r") as f:
@@ -26,7 +26,7 @@ def read_csv(file,corr = False):
         liste = np.array([interp(np.array(lis).T) for lis in liste])
     return liste
 
-def interp(data,l = 100):
+def interp(data,l = 100):# linear interpolation
     newdata = []
     for d in data:
         length = len(d)
@@ -34,12 +34,12 @@ def interp(data,l = 100):
         newdata.append(new)
     return np.array(newdata)
 
-def sort_data(data):
+def sort_data(data):# sort data into left and right coordinates
     data2 = np.array([[data[2*n],data[2*n+1]] for n in range(int(len(data)/2))])
     data_l,data_r = interp(data2[:,0,-3:].T),interp(data2[:,1,-3:].T)
     return data_l,data_r
 
-def sort_dataset(dataset):
+def sort_dataset(dataset): # Apply sort_data to all dataset
     dataset_left,dataset_right = [],[]
     for data in dataset:
         data_left,data_right = sort_data(np.array(data))
@@ -48,15 +48,15 @@ def sort_dataset(dataset):
     print(np.array(dataset_left).shape)
     return np.array([dataset_left,dataset_right])
 
-normit = lambda vec: vec/np.linalg.norm(vec)
+normit = lambda vec: vec/np.linalg.norm(vec)# Normalize a vector
 
-def stats(sample):
+def stats(sample):# compute the mean and the standard error from the mean
     m,s,n = np.mean(sample),np.std(sample),len(sample)
     #t = stat.t.ppf(0.975,df = n-1)
     e = s/np.sqrt(n)
     return [m,m-s,m+s]
 
-def bootstrap(er2,mb2,spin2,iter = 2500):
+def bootstrap(er2,mb2,spin2,iter = 2500):# compute a bootstrapping method on the angle between the left and right element (ER, Membrane or Spindle)
     final_em,final_es,final_ms = [],[],[]
     final_em2,final_es2,final_ms2 = [],[],[]
     for num,er1,mb1,spin1 in zip([0,1],er2,mb2,spin2):
@@ -79,7 +79,7 @@ def bootstrap(er2,mb2,spin2,iter = 2500):
                 final_ms2.append(stats(sample_ms))
     return np.array(final_em),np.array(final_es),np.array(final_ms)#+np.array(final_em2))/2+np.array(final_es2))/2+np.array(final_ms2))/2
 
-def animate(t):
+def animate(t):# create an animation of each element (ER, Membrane or Spindle) as arrows to visualize the angle between them over time
     global ax,m_Er_l,m_Er_r,m_Mb_l,m_Mb_r,m_Spin_l,m_Spin_r
     ax.clear()
     v_Er_l,v_Er_r,v_Mb_l,v_Mb_r,v_Spin_l,v_Spin_r = m_Er_l[:,t],m_Er_r[:,t],m_Mb_l[:,t],m_Mb_r[:,t],normit(m_Spin_l[:,t]),normit(m_Spin_r[:,t])
@@ -136,6 +136,7 @@ m_Mb_l,m_Mb_r = np.mean(Mb,axis = 1)
 m_Spin_l,m_Spin_r = np.mean(Spin_l,axis = 0),np.mean(Spin_r,axis = 0)
 print(np.array(m_Er_l).shape,np.array(m_Mb_l).shape,np.array(m_Spin_l).shape)
 
+# Animation
 #animation = anim.FuncAnimation(fig,animate,100)
 animate(0)
 plt.show()
