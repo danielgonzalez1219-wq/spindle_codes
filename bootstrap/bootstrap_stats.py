@@ -2,8 +2,8 @@ import numpy as np
 from scipy.interpolate import interp1d
 import matplotlib.pyplot as plt
 import scipy.stats as stat
-
-def read_csv(file,corr = False):
+###############################################################################################
+def read_csv(file,corr = False):# Read a csv file and convert it into a list of 3D positions
     liste = []
     sublist = []
     with open(file,"r") as f:
@@ -19,7 +19,7 @@ def read_csv(file,corr = False):
     liste.append(sublist.copy())
     return liste
 
-def interp(data,l = 100):
+def interp(data,l = 100):# linear interpolation
     newdata = []
     for d in data:
         length = len(d)
@@ -27,9 +27,9 @@ def interp(data,l = 100):
         newdata.append(new)
     return np.array(newdata)
 
-normit = lambda vec: vec/np.linalg.norm(vec)
+normit = lambda vec: vec/np.linalg.norm(vec) #Normalize vectors
 
-def stats(sample):
+def stats(sample):# compute the mean and the standard error from the mean
     m,s,n = np.mean(sample),np.std(sample),len(sample)
     #t = stat.t.ppf(0.975,df = n-1)
     e = s/np.sqrt(n)
@@ -49,11 +49,12 @@ def bootstrap(er,mb,spin,iter = 5000):
         final_es.append(stats(sample_es))
         final_ms.append(stats(sample_ms))
     return np.array(final_em),np.array(final_es),np.array(final_ms)
+#################################################################################
+Er,Mb,Spin = interp(read_csv("ER.txt",True)).T,interp(read_csv("Mb.txt",True)).T,interp(read_csv("Spindle.txt")).T #ER, Membrane and Spindle
 
-Er,Mb,Spin = interp(read_csv("ER.txt",True)).T,interp(read_csv("Mb.txt",True)).T,interp(read_csv("Spindle.txt")).T
+EM_bs,ES_bs,MS_bs = bootstrap(Er,Mb,Spin)# statistics on ER, Membrane and Spindle
 
-EM_bs,ES_bs,MS_bs = bootstrap(Er,Mb,Spin)
-
+#plotting
 plt.plot(EM_bs[:,0],color = "r")
 plt.plot(ES_bs[:,0],color = "g")
 plt.plot(MS_bs[:,0],color = "b")
