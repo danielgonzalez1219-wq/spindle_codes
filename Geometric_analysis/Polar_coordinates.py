@@ -2,10 +2,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 import sys
 import os
-
+# parameter
 file = sys.argv[1]
 
-def read_data(file):
+def read_data(file): # collect the carthesian coordinates stored in the file define in parameter
     matrix = np.zeros((6,76,3))
     blast = 0
     with open(file,"r") as f:
@@ -18,9 +18,9 @@ def read_data(file):
             else: blast +=1
     return matrix
 
-proj = lambda pos,axe: pos - np.dot(pos,axe)*axe
+proj = lambda pos,axe: pos - np.dot(pos,axe)*axe# project a point onto a defined axis
 
-def polarize(pos,ref = np.array([1,0,0])):
+def polarize(pos,ref = np.array([1,0,0])):# convert carthesian coordinates into polar coordinates
     r = np.linalg.norm(pos)
     z = np.cross(ref,np.array([0,1,0]))
     vec = proj(pos,z)
@@ -32,7 +32,7 @@ def polarize(pos,ref = np.array([1,0,0])):
     #phi = np.arccos(np.dot(npos,nvec))
     return np.array([r,theta,phi])
 
-def data_list(name):
+def data_list(name):# check and find the file define in parameter. if the parameter is "all": take every CSV files
     if name == "all":
         truelist = []
         list_data = os.listdir()
@@ -46,7 +46,7 @@ def data_list(name):
         truelist = [f"./{name}/{d}" for d in list_data if ".csv" in d]
     return truelist
 
-def write_mat(name,res,res_rel):
+def write_mat(name,res,res_rel): #write the conversion in polar coordinates in a csv file
     csvdata = [["Left","Right","Left","Left","Right","Right"],["First","First","Anterior","Posterior","Anterior","Posterior"]]
     for m,l in enumerate(res):
         with open(name[m][:-4]+"_firstDiv.csv","w") as f:
@@ -63,7 +63,7 @@ def write_mat(name,res,res_rel):
             for y,t in enumerate(res_rel[m]):
                         if y>0:g.write(str(y+1)+";"+str(t[0])+";"+str(t[1])+";"+str(t[2])+"\n")
 
-def all_data(name):
+def all_data(name):# apply the previous functions and write the results in a csv file
     data = data_list(name)
     print(f"#####{data}")
     num = len(data)
