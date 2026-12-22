@@ -11,13 +11,13 @@ stk = tf.imread(name_tif)
 ######################################################################################################
 center = lambda data,n,sizes:data[n].centroid*sizes
 
-def project_size(coords,axe):
+def project_size(coords,axe): # project every coordinates of a 3D obect onto an axis
     axe = axe/np.linalg.norm(axe)
     proj = []
     for coord in coords: proj.append(np.dot(coord,axe))
     return np.max(proj) - np.min(proj)
 
-def long_axis(data,n,sizes):
+def long_axis(data,n,sizes): # define the main axes of a 3D object using PCA
     print(data,n,sizes)
     coor = data[n].coords*sizes - center(data,n,sizes)
     pca = PCA(3)
@@ -26,7 +26,7 @@ def long_axis(data,n,sizes):
     size1,size2,size3 = project_size(data[n].coords*sizes,vec1),project_size(data[n].coords*sizes,vec2),project_size(data[n].coords*sizes,vec3)
     return vec1,vec2,vec3,size1,size2,size3
 
-def take_data(stk,sizes):
+def take_data(stk,sizes): # tae a segmented image and compute the main axes and their respective size for every label
     num = np.max(stk)+1
     data = regionprops(label(stk))
     labs = []
@@ -50,7 +50,7 @@ def take_data(stk,sizes):
 ######################################################################################################
 sizes = np.array([float(z_size),float(xy_size),float(xy_size)])
 alldata = np.zeros((3,7,20,3))
-for t,s in enumerate(stk):
+for t,s in enumerate(stk): # unify every data in one big matrix
     print("time: ",t)
     if t==2:s = s-(s==2)*1
     s = s*(s<4)
@@ -63,7 +63,7 @@ for t,s in enumerate(stk):
         alldata[l-1,4,t,0] = size2[n]
         alldata[l-1,5,t] = vec3[n]
         alldata[l-1,6,t,0] = size3[n]
-with open(name_file,"w") as f:
+with open(name_file,"w") as f: # write a CSV file with all axes, their size and the centers of mass
     f.write("Time;CenX;CenY;CenZ;Vec1X;Vec1Y;Vec1Z;Size1;Vec2X;Vec2Y;Vec2Z;Size2:Vec3Y;Vec3Z;Size3\n")
     for l,lab in enumerate(alldata):
         f.write("Label" + str(l+1)+"\n")
