@@ -6,7 +6,7 @@ from matplotlib.animation import FuncAnimation,FFMpegFileWriter
 
 #get_ipython().run_line_magic('matplotlib', 'inline')
 ##############################################################################################################
-def timeline(t):
+def timeline(t):# position are data stored in a CSV file ordered by timepoints. this function separate each element, and go through the obect "position" timewise.
     global ax,position
     t = t%14
     x1 = position['A1X']
@@ -21,6 +21,7 @@ def timeline(t):
     c = position['Time (min)']
 
     ax.clear()
+    # create the image using matplotlib.pyplot
     if t !=0: 
         ax.scatter(x1[:t], y1[:t], z1[:t], c=c[:t], cmap=plt.plasma(),vmin = 0,vmax=13,s = 150, alpha = 1)
         ax.scatter(x2[:t], y2[:t], z2[:t], c=c[:t], cmap=plt.summer(),vmin = 0,vmax=13, s = 150, alpha = 1)
@@ -48,7 +49,7 @@ def timeline(t):
     return ax
 ##############################################################################################################
 position = pd.read_csv('20240214-Project003_Quantifications.csv')
-
+# same as the timeline function, but plotting every timpoint at once
 fig = plt.figure(figsize=(20,20))
 ax = fig.add_subplot(projection='3d')
 
